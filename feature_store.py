@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import numpy as np
+import pickle
 
 from pathlib import Path
 from contracts import FeatureIndex
@@ -131,7 +132,7 @@ def load_or_build_index( dataset, config, cache_path, *, mode, rebuild=False):
     if not rebuild and cache_path.exists():
         try:
             index = load_feature_index(cache_path, mode=mode)
-        except (OSError, ValueError, TypeError, KeyError, EOFError) as exc:
+        except (OSError, ValueError, TypeError, KeyError, EOFError, pickle.UnpicklingError) as exc:
             print(f"[Cache] Cannot use cache: {exc}")
         else:
             if is_cache_valid(index, get_dataset_signature(dataset), get_feature_signature(config)):
