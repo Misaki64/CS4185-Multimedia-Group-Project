@@ -3,7 +3,7 @@ from math import isfinite
 from numbers import Real
 from time import perf_counter
 
-import features
+import feature_store
 import similarity
 from contracts import FeatureIndex, SearchHit, SearchResponse
 
@@ -104,7 +104,7 @@ def search(
     image_ids, database_vectors = _validate_index(index)
 
     start = perf_counter()
-    query_vector = features.extract_feature(query_image, config)
+    query_vector = feature_store.extract_feature(query_image, config)
     scores = similarity.score_database(query_vector, database_vectors, config)
     ranked_hits = rank_results(image_ids, scores)
     matches = filter_results(ranked_hits, cutoff)
