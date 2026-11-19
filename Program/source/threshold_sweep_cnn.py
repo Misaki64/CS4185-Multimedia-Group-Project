@@ -1,27 +1,20 @@
 from pathlib import Path
 import cv2
 
+from cache_bootstrap import install_seed_cache
 from dataset import load_database
 from feature_store import load_or_build_index
 from contracts import BenchmarkQuery
 from evaluation import run_benchmark
+from project_config import MODE_CONFIGS, QUERY_LABELS
+from project_paths import DEFAULT_CACHE_DIRECTORY, DEFAULT_DATABASE_DIRECTORY, DEFAULT_QUERY_DIRECTORY
 
 
-DB_DIR = "image.orig"
-QUERY_DIR = "image.query"
-CACHE_PATH = "cache_cnn.npy"
+DB_DIR = DEFAULT_DATABASE_DIRECTORY
+QUERY_DIR = DEFAULT_QUERY_DIRECTORY
+CACHE_PATH = DEFAULT_CACHE_DIRECTORY / "cache_cnn.npy"
 
-CONFIG = {"mode": "cnn"}
-
-QUERY_LABELS = {
-    "beach.jpg": "Beach",
-    "dinosaur.jpg": "Dinosaur",
-    "elephant.jpg": "Elephant",
-    "flower.jpg": "Flower",
-    "food.jpg": "Dish",
-    "horse.jpg": "Horse",
-    "mountain.jpg": "Mountain"
-}
+CONFIG = dict(MODE_CONFIGS["cnn"])
 
 # Broad sweep: keeps the overall trend for the report.
 COARSE_THRESHOLDS = [
@@ -152,6 +145,7 @@ def main():
     print(f"Target: Precision >= {MIN_PRECISION * 100:.0f}% and Recall >= {MIN_RECALL * 100:.0f}%")
 
     database = load_database(DB_DIR)
+    install_seed_cache("cnn", CACHE_PATH)
     index, cache_hit = load_or_build_index(
         database, CONFIG, CACHE_PATH, mode="cnn"
     )

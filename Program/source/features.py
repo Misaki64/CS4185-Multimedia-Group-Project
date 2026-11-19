@@ -1,8 +1,19 @@
 import hashlib
 import json
-from importlib.metadata import version
-from pathlib import Path
+
+import cv2
+import numpy as np
+
 from feature_validation import validate_mode, validate_cv_feature, validate_cnn_feature
+
+
+# Increment the relevant value whenever the extractor changes in a way that
+# changes stored features. Explicit versions also work in a PyInstaller build,
+# where the original .py files do not necessarily exist on disk.
+FEATURE_IMPLEMENTATION_VERSIONS = {
+    "cv": "hsv-16x16x4-sift-v1",
+    "cnn": "resnet18-imagenet1k-v1",
+}
 
 
 def get_mode(config):
@@ -38,26 +49,25 @@ def get_feature_signature(config):
 
     mode = get_mode(config)
 
-    filename = {"cv": "features_CV.py", "cnn": "features_CNN.py"}[mode]
-
-    source_path = Path(__file__).resolve().parent / filename
-    source_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
-
     metadata = {
-        "signature_version": 1,
+        "signature_version": 2,
         "mode": mode,
-        "extractor_source": source_hash,
-        "opencv_python": version("opencv-python"),
-        "numpy": version("numpy")
+        "extractor_version": FEATURE_IMPLEMENTATION_VERSIONS[mode],
+        "opencv_python": cv2.__version__,
+        "numpy": np.__version__
     }
 
     if mode == "cnn":
+        import PIL
+        import torch
+        import torchvision
+
         metadata.update({
-            "torch": version("torch"),
-            "torchvision": version("torchvision"),
-            "pillow": version("Pillow")
+            "torch": torch.__version__,
+            "torchvision": torchvision.__version__,
+            "pillow": PIL.__version__
         })
 
-    encoded = json.dumps(metadata,sort_keys=True).encode("utf-8")
+    encoded = json.dumps(metadata, sort_keys=True).encode("utf-8")
 
     return f"{mode}:" + hashlib.sha256(encoded).hexdigest()

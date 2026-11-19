@@ -1,6 +1,8 @@
 import cv2
 import numpy as np
 
+from project_paths import DEFAULT_QUERY_DIRECTORY
+
 def extract_color_hist(img_bgr):
     img_hsv = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2HSV)
 
@@ -56,9 +58,9 @@ def extract_features(img_bgr):
 
 if __name__ == "__main__":
 
-    test_img_path = "image.query/beach.jpg"
+    test_img_path = DEFAULT_QUERY_DIRECTORY / "beach.jpg"
 
-    img = cv2.imread(test_img_path)
+    img = cv2.imread(str(test_img_path))
 
     if img is not None:
 
@@ -70,7 +72,10 @@ if __name__ == "__main__":
 
         print("1. Spatial HSV histogram dimensions:", features['hist'].shape)
 
-        print("2. SIFT descriptor dimensions:", features['sift'].shape)
+        descriptors = features['sift']['descriptors']
+        descriptor_shape = None if descriptors is None else descriptors.shape
+        print("2. SIFT descriptor dimensions:", descriptor_shape)
+        print("3. SIFT keypoint count:", features['sift']['num_kp'])
 
     else:
 

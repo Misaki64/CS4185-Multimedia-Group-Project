@@ -4,60 +4,25 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from importlib.util import find_spec
-import os
 from pathlib import Path
 
 import cv2
 
+from cache_bootstrap import install_seed_cache
 from contracts import FeatureIndex, SearchResponse
 from dataset import get_label_by_filename, load_database
 from evaluation import evaluate_results, evaluate_top1
 from export import export_results
 from feature_store import load_or_build_index
 from feature_validation import validate_mode
+from project_config import DEFAULT_THRESHOLDS, MODE_CONFIGS, QUERY_LABELS
+from project_paths import DEFAULT_CACHE_DIRECTORY
 from retrieval import search as run_retrieval
-
-
-def _default_cache_directory() -> Path:
-    local_app_data = os.environ.get("LOCALAPPDATA")
-    if local_app_data:
-        return Path(local_app_data) / "CS4185VisualRetrieval" / "cache"
-    return Path.home() / ".cache" / "CS4185VisualRetrieval"
-
-
-PROJECT_DIRECTORY = _default_cache_directory()
 
 UI_MODE_TO_CORE = {
     "Traditional CV": "cv",
     "Deep Learning CNN": "cnn"
 }
-
-MODE_CONFIGS = {
-    "cv": {
-        "mode": "cv",
-        "weight_hist": 0.6,
-        "weight_sift": 0.4
-    },
-    "cnn": {
-        "mode": "cnn"
-    }
-}
-
-DEFAULT_THRESHOLDS = {
-    "cv": 0.60,
-    "cnn": 0.815
-}
-
-QUERY_LABELS = {
-    "beach.jpg": "Beach",
-    "dinosaur.jpg": "Dinosaur",
-    "elephant.jpg": "Elephant",
-    "flower.jpg": "Flower",
-    "food.jpg": "Dish",
-    "horse.jpg": "Horse",
-    "mountain.jpg": "Mountain"
-}
-
 
 @dataclass(frozen=True)
 class DatabaseView:
@@ -125,7 +90,7 @@ def ensure_mode_dependencies(mode: str) -> None:
 class RetrievalSession:
     """Own the mutable state for one UI retrieval session."""
 
-    def __init__(self, cache_directory: str | Path = PROJECT_DIRECTORY) -> None:
+    def __init__(self, cache_directory: str | Path = DEFAULT_CACHE_DIRECTORY) -> None:
         self.cache_directory = Path(cache_directory)
         self.database_directory: Path | None = None
         self.dataset: list[dict] = []
@@ -170,6 +135,7 @@ class RetrievalSession:
         records = {item["filename"]: Path(item["path"]).resolve() for item in database}
         labels = {item["filename"]: item["label"] for item in database}
         cache_path = self.cache_directory / f"cache_{mode}.npy"
+        install_seed_cache(mode, cache_path, rebuild=rebuild)
         index, cache_hit = load_or_build_index(
             database,
             config_for_mode(mode),
@@ -182,7 +148,7 @@ class RetrievalSession:
         self.records = records
         self.labels = labels
 
-        self.indexes_by_mode = {mode: index}
+        self.indexes_by_mode[mode] = index
         self.reset_results()
         return DatabaseView(
             directory=self.database_directory,

@@ -82,10 +82,48 @@ def validate_cnn_feature(feature, image_id):
 
     vector = _validate_float_array(feature["dl_feature"], (512,), f"{prefix} embedding")
 
-    norm = np.linalg.norm(vector.astype(np.float64))
+    # _validate_float_array already rejects NaN/Inf. Checking the largest
+    # component avoids one BLAS call per cached image during index validation.
+    max_absolute_value = float(np.max(np.abs(vector)))
 
-    if not np.isfinite(norm) or norm <= 1e-12:
+    if max_absolute_value <= 1e-12:
         raise ValueError(f"{prefix}: zero or near-zero feature vector.")
+
+
+def _validate_cnn_index(image_ids, features):
+    """Validate all CNN vectors with bulk NumPy operations."""
+    vectors = []
+
+    for image_id, feature in zip(image_ids, features):
+        prefix = f"{image_id}: CNN"
+        if not isinstance(feature, dict) or "dl_feature" not in feature:
+            raise ValueError(f"{prefix}: missing 'dl_feature'.")
+
+        vector = feature["dl_feature"]
+        if not isinstance(vector, np.ndarray):
+            raise ValueError(f"{prefix} embedding: expected a NumPy array.")
+        if vector.shape != (512,):
+            raise ValueError(
+                f"{prefix} embedding: expected shape (512,), got {vector.shape}."
+            )
+        if not np.issubdtype(vector.dtype, np.floating):
+            raise ValueError(f"{prefix} embedding: expected floating-point values.")
+        vectors.append(vector)
+
+    matrix = np.stack(vectors)
+    finite_rows = np.isfinite(matrix).all(axis=1)
+    if not finite_rows.all():
+        position = int(np.flatnonzero(~finite_rows)[0])
+        raise ValueError(
+            f"{image_ids[position]}: CNN embedding: contains NaN or infinity."
+        )
+
+    nonzero_rows = np.max(np.abs(matrix), axis=1) > 1e-12
+    if not nonzero_rows.all():
+        position = int(np.flatnonzero(~nonzero_rows)[0])
+        raise ValueError(
+            f"{image_ids[position]}: CNN: zero or near-zero feature vector."
+        )
 
 
 def validate_index(index, mode):
@@ -110,9 +148,10 @@ def validate_index(index, mode):
     if len(set(ids)) != len(ids):
         raise ValueError("Duplicate image IDs.")
 
-    validator = validate_cv_feature if mode == "cv" else validate_cnn_feature
-
-    for image_id, feature in zip(ids, vectors):
-        validator(feature, image_id)
+    if mode == "cnn":
+        _validate_cnn_index(ids, vectors)
+    else:
+        for image_id, feature in zip(ids, vectors):
+            validate_cv_feature(feature, image_id)
 
     return index

@@ -5,31 +5,22 @@ from pathlib import Path
 
 import cv2
 
+from cache_bootstrap import install_seed_cache
 from dataset import load_database
 from evaluation import evaluate_results
 from export import export_results
 from feature_store import load_or_build_index
+from project_config import DEFAULT_THRESHOLDS, MODE_CONFIGS, QUERY_LABELS
+from project_paths import DEFAULT_CACHE_DIRECTORY, DEFAULT_DATABASE_DIRECTORY, DEFAULT_QUERY_DIRECTORY
 from retrieval import search
 
 
-DEFAULT_DATABASE = "image.orig"
-DEFAULT_CACHE = "cache_cnn.npy"
+DEFAULT_DATABASE = str(DEFAULT_DATABASE_DIRECTORY)
+DEFAULT_CACHE = str(DEFAULT_CACHE_DIRECTORY / "cache_cnn.npy")
 DEFAULT_OUTPUT_ROOT = "retrieval_output"
-DEFAULT_THRESHOLD = 0.815
+DEFAULT_THRESHOLD = DEFAULT_THRESHOLDS["cnn"]
 
-CONFIG = {"mode": "cnn"}
-
-# Ground-truth labels for the seven supplied query images.
-# These labels follow dataset.py.
-QUERY_LABELS = {
-    "beach.jpg": "Beach",
-    "dinosaur.jpg": "Dinosaur",
-    "elephant.jpg": "Elephant",
-    "flower.jpg": "Flower",
-    "food.jpg": "Dish",
-    "horse.jpg": "Horse",
-    "mountain.jpg": "Mountain",
-}
+CONFIG = dict(MODE_CONFIGS["cnn"])
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -41,7 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "query",
-        help="Path to the query image, e.g. image.query/beach.jpg",
+        help=f"Path to the query image, e.g. {DEFAULT_QUERY_DIRECTORY / 'beach.jpg'}",
     )
     parser.add_argument(
         "--database",
@@ -189,6 +180,7 @@ def main() -> None:
 
     # 1. Load database and its cached CNN feature index.
     database = load_database(str(database_dir))
+    install_seed_cache("cnn", cache_path)
     index, cache_hit = load_or_build_index(
         database,
         CONFIG,

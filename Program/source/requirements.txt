@@ -1,0 +1,7 @@
+# Runtime: Python 3.13.5
+opencv-python==5.0.0.93
+customtkinter==6.0.0
+numpy==2.5.3
+Pillow==13.0.0
+torch==2.13.0+cpu
+torchvision==0.28.0+cpu

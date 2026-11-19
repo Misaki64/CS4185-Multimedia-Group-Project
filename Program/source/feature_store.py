@@ -33,11 +33,18 @@ def get_dataset_signature(dataset):
         path = Path(item["path"])
         stat = path.stat()
 
+        content_hash = hashlib.sha256()
+        with path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                content_hash.update(block)
+
         manifest.append({
             "image_id": item["filename"],
             "size": stat.st_size,
-            "mtime_ns": stat.st_mtime_ns
+            "sha256": content_hash.hexdigest()
         })
+
+    manifest.sort(key=lambda item: item["image_id"])
 
     encoded = json.dumps(manifest, ensure_ascii=False, sort_keys=True).encode("utf-8")
 

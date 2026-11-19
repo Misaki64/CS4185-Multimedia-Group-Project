@@ -1,6 +1,0 @@
-customtkinter>=6.0,<7.0
-numpy>=2.0,<3.0
-opencv-python>=4.10,<6.0
-Pillow
-torch
-torchvision

@@ -2,6 +2,8 @@ import os
 import cv2
 from glob import glob
 
+from project_paths import DEFAULT_DATABASE_DIRECTORY
+
 CATEGORY_MAPPING = {
     0: 'African',
     1: 'Beach',
@@ -28,7 +30,7 @@ def get_label_by_filename(filename):
         return "Unknown"
 
 
-def load_database(database_dir="image.orig"):
+def load_database(database_dir=DEFAULT_DATABASE_DIRECTORY):
 
     dataset = []
     

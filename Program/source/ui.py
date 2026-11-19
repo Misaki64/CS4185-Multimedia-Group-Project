@@ -18,6 +18,7 @@ except ImportError:  # The UI can still report the missing preview dependency.
     Image = None
     ImageOps = None
 
+from project_paths import DEFAULT_DATABASE_DIRECTORY
 from ui_adapter import (
     DatabaseView,
     ResultView,
@@ -64,12 +65,12 @@ class RetrievalUI(ctk.CTk):
         self.minsize(1040, 680)
         self.protocol("WM_DELETE_WINDOW", self._on_close)
 
-        demo_database = Path(__file__).resolve().parent / "Demo" / "image.orig"
         self.search_mode = tk.StringVar(value="Deep Learning CNN")
-        self.database_path = tk.StringVar(value=str(demo_database))
+        self.database_path = tk.StringVar(value=str(DEFAULT_DATABASE_DIRECTORY))
         self.database_size_text = tk.StringVar(value="Database Size: Not loaded")
-        self.threshold = tk.DoubleVar(value=default_threshold("cnn"))
-        self.threshold_text = tk.StringVar(value="0.815")
+        initial_threshold = default_threshold("cnn")
+        self.threshold = tk.DoubleVar(value=initial_threshold)
+        self.threshold_text = tk.StringVar(value=f"{initial_threshold:.3f}")
         self.query_path = tk.StringVar(value="")
         self.status_text = tk.StringVar(value="Select a database directory and update it.")
 

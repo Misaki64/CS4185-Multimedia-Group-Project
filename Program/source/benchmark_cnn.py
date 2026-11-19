@@ -1,31 +1,22 @@
 from pathlib import Path
 import cv2
+from cache_bootstrap import install_seed_cache
 from dataset import load_database
 from feature_store import load_or_build_index
 from contracts import BenchmarkQuery
 from evaluation import run_benchmark
+from project_config import DEFAULT_THRESHOLDS, MODE_CONFIGS, QUERY_LABELS
+from project_paths import DEFAULT_CACHE_DIRECTORY, DEFAULT_DATABASE_DIRECTORY, DEFAULT_QUERY_DIRECTORY
 
-DB_DIR = "image.orig"
-QUERY_DIR = "image.query"
-CACHE_PATH = "cache_cnn.npy"
+DB_DIR = DEFAULT_DATABASE_DIRECTORY
+QUERY_DIR = DEFAULT_QUERY_DIRECTORY
+CACHE_PATH = DEFAULT_CACHE_DIRECTORY / "cache_cnn.npy"
 
-CONFIG = {
-    "mode": "cnn",
-}
-
-QUERY_LABELS = {
-    "beach.jpg": "Beach",
-    "dinosaur.jpg": "Dinosaur",
-    "elephant.jpg": "Elephant",
-    "flower.jpg": "Flower",
-    "food.jpg": "Dish",
-    "horse.jpg": "Horse",
-    "mountain.jpg": "Mountain",
-}
+CONFIG = dict(MODE_CONFIGS["cnn"])
 
 # CNN similarity is (cosine + 1) / 2, so start with the same
 # threshold used for the CV baseline, then sweep later.
-THRESHOLD = 0.815
+THRESHOLD = DEFAULT_THRESHOLDS["cnn"]
 
 print("=" * 88)
 print("CNN BASELINE BENCHMARK")
@@ -35,11 +26,11 @@ print(f"Cache   : {CACHE_PATH}")
 print(f"Config  : {CONFIG}")
 print(f"Threshold: {THRESHOLD:.3f}")
 print()
-print("First run may download/load the pretrained ResNet18 weights and build")
-print("a 1000-image CNN feature cache. Please do not interrupt it.")
+print("The bundled CNN cache is used when available; otherwise it is rebuilt.")
 print()
 
 database = load_database(DB_DIR)
+install_seed_cache("cnn", CACHE_PATH)
 index, cache_hit = load_or_build_index(
     database, CONFIG, CACHE_PATH, mode="cnn"
 )
