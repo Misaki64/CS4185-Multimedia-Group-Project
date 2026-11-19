@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from importlib.util import find_spec
+import os
 from pathlib import Path
 
 import cv2
@@ -17,27 +18,34 @@ from feature_validation import validate_mode
 from retrieval import search as run_retrieval
 
 
-PROJECT_DIRECTORY = Path(__file__).resolve().parent
+def _default_cache_directory() -> Path:
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        return Path(local_app_data) / "CS4185VisualRetrieval" / "cache"
+    return Path.home() / ".cache" / "CS4185VisualRetrieval"
+
+
+PROJECT_DIRECTORY = _default_cache_directory()
 
 UI_MODE_TO_CORE = {
     "Traditional CV": "cv",
-    "Deep Learning CNN": "cnn",
+    "Deep Learning CNN": "cnn"
 }
 
 MODE_CONFIGS = {
     "cv": {
         "mode": "cv",
         "weight_hist": 0.6,
-        "weight_sift": 0.4,
+        "weight_sift": 0.4
     },
     "cnn": {
-        "mode": "cnn",
-    },
+        "mode": "cnn"
+    }
 }
 
 DEFAULT_THRESHOLDS = {
     "cv": 0.60,
-    "cnn": 0.815,
+    "cnn": 0.815
 }
 
 QUERY_LABELS = {
@@ -47,7 +55,7 @@ QUERY_LABELS = {
     "flower.jpg": "Flower",
     "food.jpg": "Dish",
     "horse.jpg": "Horse",
-    "mountain.jpg": "Mountain",
+    "mountain.jpg": "Mountain"
 }
 
 
@@ -103,14 +111,14 @@ def ensure_mode_dependencies(mode: str) -> None:
     required = {
         "torch": "torch",
         "torchvision": "torchvision",
-        "Pillow": "PIL",
+        "Pillow": "PIL"
     }
     missing = [package for package, module in required.items() if find_spec(module) is None]
     if missing:
         names = ", ".join(missing)
         raise ModuleNotFoundError(
             f"CNN mode requires the following missing dependencies: {names}.",
-            name=missing[0],
+            name=missing[0]
         )
 
 
@@ -154,28 +162,20 @@ class RetrievalSession:
         try:
             database = load_database(str(self.database_directory))
         except ValueError as exc:
-            raise ValueError(
-                "Database JPG filenames must use numeric IDs, for example 45.jpg."
-            ) from exc
+            raise ValueError("Database JPG filenames must use numeric IDs, for example 45.jpg.") from exc
 
         if not database:
             raise ValueError("The selected directory contains no readable JPG images.")
 
-        records = {
-            item["filename"]: Path(item["path"]).resolve()
-            for item in database
-        }
-        labels = {
-            item["filename"]: item["label"]
-            for item in database
-        }
+        records = {item["filename"]: Path(item["path"]).resolve() for item in database}
+        labels = {item["filename"]: item["label"] for item in database}
         cache_path = self.cache_directory / f"cache_{mode}.npy"
         index, cache_hit = load_or_build_index(
             database,
             config_for_mode(mode),
             cache_path,
             mode=mode,
-            rebuild=rebuild,
+            rebuild=rebuild
         )
 
         self.dataset = database
@@ -188,7 +188,7 @@ class RetrievalSession:
             directory=self.database_directory,
             image_count=len(database),
             mode=mode,
-            cache_hit=cache_hit,
+            cache_hit=cache_hit
         )
 
     def is_mode_prepared(self, mode: str) -> bool:
@@ -223,7 +223,7 @@ class RetrievalSession:
             query_image=self.query_image,
             index=self.indexes_by_mode[mode],
             config=config_for_mode(mode),
-            threshold=threshold,
+            threshold=threshold
         )
         matches = tuple(self._result_view(hit.image_id, hit.score) for hit in response.matches)
         best_match = (
@@ -255,7 +255,7 @@ class RetrievalSession:
             search_seconds=response.search_seconds,
             precision=precision,
             recall=recall,
-            top1_correct=top1_correct,
+            top1_correct=top1_correct
         )
         self.last_response = response
         self.last_search_view = view
@@ -277,7 +277,7 @@ class RetrievalSession:
         export_results(
             hits=self.last_response.matches,
             records=self.records,
-            output_dir=output,
+            output_dir=output
         )
         return output
 
@@ -296,7 +296,7 @@ class RetrievalSession:
             image_id=image_id,
             score=float(score),
             path=path,
-            label=self.labels.get(image_id, "Unknown"),
+            label=self.labels.get(image_id, "Unknown")
         )
 
     def _query_label(self) -> str | None:
@@ -315,10 +315,7 @@ class RetrievalSession:
         assert self.last_mode is not None
         assert self.last_threshold is not None
 
-        base_name = (
-            f"{self.query_path.stem}_{self.last_mode}_"
-            f"t{self.last_threshold:.3f}"
-        )
+        base_name = f"{self.query_path.stem}_{self.last_mode}_t{self.last_threshold:.3f}"
         candidate = parent / base_name
         counter = 2
         while candidate.exists() or candidate.is_symlink():

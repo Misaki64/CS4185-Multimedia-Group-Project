@@ -184,7 +184,7 @@ def main() -> None:
         database_dir=database_dir,
         cache_path=cache_path,
         threshold=args.threshold,
-        label=label,
+        label=label
     )
 
     # 1. Load database and its cached CNN feature index.
@@ -193,7 +193,7 @@ def main() -> None:
         database,
         CONFIG,
         str(cache_path),
-        mode="cnn",
+        mode="cnn"
     )
 
     print(f"[Runner] database images: {len(database)}")
@@ -206,7 +206,7 @@ def main() -> None:
         query_image=query_image,
         index=index,
         config=CONFIG,
-        threshold=args.threshold,
+        threshold=args.threshold
     )
 
     print("=" * 96)
@@ -247,58 +247,49 @@ def main() -> None:
 
         metrics = evaluate_results(response.matches, relevant_ids)
 
-        top1_correct = (
-            response.best_match is not None
-            and response.best_match.image_id in relevant_ids
-        )
+        top1_correct = response.best_match is not None and response.best_match.image_id in relevant_ids
 
         print("=" * 96)
         print("EVALUATION")
         print("=" * 96)
         print(f"Ground truth label : {label}")
-        print(f"Top-1 correct      : {'YES' if top1_correct else 'NO'}")
-        print(f"Relevant images    : {metrics.relevant_count}")
-        print(f"Retrieved images   : {metrics.retrieved_count}")
-        print(f"True positives     : {metrics.true_positive_count}")
-        print(f"Precision          : {metrics.precision * 100:.2f}%")
-        print(f"Recall             : {metrics.recall * 100:.2f}%")
+        print(f"Top-1 correct: {'YES' if top1_correct else 'NO'}")
+        print(f"Relevant images: {metrics.relevant_count}")
+        print(f"Retrieved images: {metrics.retrieved_count}")
+        print(f"True positives: {metrics.true_positive_count}")
+        print(f"Precision: {metrics.precision * 100:.2f}%")
+        print(f"Recall: {metrics.recall * 100:.2f}%")
         print()
     else:
         print("=" * 96)
         print("EVALUATION")
         print("=" * 96)
-        print(
-            "Precision/Recall not calculated because no ground-truth label "
-            "was provided."
-        )
+        print("Precision/Recall not calculated because no ground-truth label was provided.")
         print("Use --label <class> for an external query image.")
         print()
 
     # 4. Export all threshold-passing images and a results.json manifest.
-    records = {
-        item["filename"]: item["path"]
-        for item in database
-    }
+    records = {item["filename"]: item["path"] for item in database}
 
     output_dir = make_unique_output_dir(
         output_root=output_root,
         query_stem=query_path.stem,
-        threshold=args.threshold,
+        threshold=args.threshold
     )
 
     exported = export_results(
         hits=response.matches,
         records=records,
-        output_dir=output_dir,
+        output_dir=output_dir
     )
 
     print("=" * 96)
     print("EXPORT")
     print("=" * 96)
     print(f"Exported images : {len(exported)}")
-    print(f"Output folder   : {output_dir.resolve()}")
-    print(f"Image folder    : {(output_dir / 'images').resolve()}")
-    print(f"Manifest        : {(output_dir / 'results.json').resolve()}")
+    print(f"Output folder: {output_dir.resolve()}")
+    print(f"Image folder: {(output_dir / 'images').resolve()}")
+    print(f"Manifest: {(output_dir / 'results.json').resolve()}")
     print("=" * 96)
     print("DONE")
     print("=" * 96)

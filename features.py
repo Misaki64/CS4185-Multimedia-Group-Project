@@ -48,14 +48,14 @@ def get_feature_signature(config):
         "mode": mode,
         "extractor_source": source_hash,
         "opencv_python": version("opencv-python"),
-        "numpy": version("numpy"),
+        "numpy": version("numpy")
     }
 
     if mode == "cnn":
         metadata.update({
             "torch": version("torch"),
             "torchvision": version("torchvision"),
-            "pillow": version("Pillow"),
+            "pillow": version("Pillow")
         })
 
     encoded = json.dumps(metadata,sort_keys=True).encode("utf-8")

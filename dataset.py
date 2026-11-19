@@ -40,7 +40,6 @@ def load_database(database_dir="image.orig"):
         filename = os.path.basename(path)
         
         label = get_label_by_filename(filename)
-        
         img_data = cv2.imread(path)
         
         if img_data is None:

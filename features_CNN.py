@@ -34,6 +34,4 @@ def extract_features(img_bgr):
     if img_bgr is None:
         return None
         
-    return {
-        'dl_feature': extract_dl_features(img_bgr)
-    }
+    return { 'dl_feature': extract_dl_features(img_bgr)}

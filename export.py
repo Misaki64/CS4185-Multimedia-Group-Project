@@ -53,7 +53,7 @@ def _new_output_path(value: str | Path) -> Path:
 def _prepare_items(
     hits: Iterable[SearchHit],
     records: Mapping[str, ImageRecord | str | Path],
-    output: Path,
+    output: Path
 ) -> list[ExportItem]:
 
     if not isinstance(records, Mapping):
@@ -112,10 +112,10 @@ def _write_manifest(items: list[ExportItem], output: Path) -> None:
                 "score": item.score,
                 "source_path": str(item.source_path),
 
-                "exported_path": item.exported_path.relative_to(output).as_posix(),
+                "exported_path": item.exported_path.relative_to(output).as_posix()
             }
             for item in items
-        ],
+        ]
     }
     with (output / "results.json").open("w", encoding="utf-8", newline="\n") as stream:
         json.dump(manifest, stream, ensure_ascii=False, allow_nan=False, indent=2)
@@ -125,7 +125,7 @@ def _write_manifest(items: list[ExportItem], output: Path) -> None:
 def export_results(
     hits: Iterable[SearchHit],
     records: Mapping[str, ImageRecord | str | Path],
-    output_dir: str | Path,
+    output_dir: str | Path
 ) -> list[ExportItem]:
 
 

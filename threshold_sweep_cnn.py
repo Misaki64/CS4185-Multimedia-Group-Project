@@ -20,13 +20,13 @@ QUERY_LABELS = {
     "flower.jpg": "Flower",
     "food.jpg": "Dish",
     "horse.jpg": "Horse",
-    "mountain.jpg": "Mountain",
+    "mountain.jpg": "Mountain"
 }
 
 # Broad sweep: keeps the overall trend for the report.
 COARSE_THRESHOLDS = [
     0.70, 0.75, 0.80, 0.82, 0.84, 0.86,
-    0.88, 0.90, 0.92, 0.94, 0.96, 0.98,
+    0.88, 0.90, 0.92, 0.94, 0.96, 0.98
 ]
 
 # Fine sweep: focuses on the useful operating region found by the coarse sweep.
@@ -60,10 +60,7 @@ def run_sweep(name, thresholds, queries, index, labels):
     for threshold in thresholds:
         report = run_benchmark(queries, index, labels, CONFIG, threshold)
         s = report.summary
-        mean_retrieved = (
-            sum(item.metrics.retrieved_count for item in report.items)
-            / len(report.items)
-        )
+        mean_retrieved = sum(item.metrics.retrieved_count for item in report.items) / len(report.items)
         f1 = harmonic_mean(s.mean_precision, s.mean_recall)
 
         row = {
@@ -98,15 +95,14 @@ def choose_best_threshold(rows):
     highest-F1 row and label it as a fallback.
     """
     feasible = [
-        row
-        for row in rows
+        row for row in rows
         if row["precision"] >= MIN_PRECISION and row["recall"] >= MIN_RECALL
     ]
 
     candidates = feasible if feasible else rows
     best = max(
         candidates,
-        key=lambda row: (row["f1"], row["precision"], row["recall"]),
+        key=lambda row: (row["f1"], row["precision"], row["recall"])
     )
     return best, bool(feasible)
 
@@ -150,10 +146,10 @@ def main():
     print("=" * 104)
     print("CNN THRESHOLD SWEEP")
     print("=" * 104)
-    print("Model     : ResNet18 pretrained (ImageNet)")
-    print(f"Cache     : {CACHE_PATH}")
-    print(f"Config    : {CONFIG}")
-    print(f"Target    : Precision >= {MIN_PRECISION * 100:.0f}% and Recall >= {MIN_RECALL * 100:.0f}%")
+    print("Model: ResNet18 pretrained (ImageNet)")
+    print(f"Cache: {CACHE_PATH}")
+    print(f"Config: {CONFIG}")
+    print(f"Target: Precision >= {MIN_PRECISION * 100:.0f}% and Recall >= {MIN_RECALL * 100:.0f}%")
 
     database = load_database(DB_DIR)
     index, cache_hit = load_or_build_index(
@@ -183,12 +179,12 @@ def main():
     print("AUTOMATIC THRESHOLD SELECTION")
     print("=" * 104)
     print(f"Selected threshold : {best['threshold']:.3f}")
-    print(f"Top-1 accuracy     : {best['top1'] * 100:.2f}%")
-    print(f"Mean precision     : {best['precision'] * 100:.2f}%")
-    print(f"Mean recall        : {best['recall'] * 100:.2f}%")
-    print(f"F1                 : {best['f1'] * 100:.2f}%")
-    print(f"Mean retrieved N   : {best['mean_retrieved']:.1f}")
-    print(f"Meets P/R target   : {'YES' if meets_target else 'NO'}")
+    print(f"Top-1 accuracy: {best['top1'] * 100:.2f}%")
+    print(f"Mean precision: {best['precision'] * 100:.2f}%")
+    print(f"Mean recall: {best['recall'] * 100:.2f}%")
+    print(f"F1: {best['f1'] * 100:.2f}%")
+    print(f"Mean retrieved N: {best['mean_retrieved']:.1f}")
+    print(f"Meets P/R target: {'YES' if meets_target else 'NO'}")
 
     print_per_query_detail(best)
 

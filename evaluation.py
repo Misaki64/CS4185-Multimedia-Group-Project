@@ -9,7 +9,7 @@ from contracts import (
     BenchmarkSummary,
     FeatureIndex,
     Metrics,
-    SearchHit,
+    SearchHit
 )
 from retrieval import search
 
@@ -66,7 +66,7 @@ def _collect_retrieved_ids(hits: Iterable[SearchHit]) -> set[str]:
 
 def evaluate_results(
     hits: Iterable[SearchHit],
-    relevant_ids: Iterable[str],
+    relevant_ids: Iterable[str]
 ) -> Metrics:
 
     relevant = _collect_relevant_ids(relevant_ids)
@@ -81,13 +81,13 @@ def evaluate_results(
         relevant_count=relevant_count,
         true_positive_count=true_positive_count,
         precision=precision,
-        recall=recall,
+        recall=recall
     )
 
 
 def evaluate_top1(
     best_match: SearchHit | None,
-    relevant_ids: Iterable[str],
+    relevant_ids: Iterable[str]
 ) -> bool:
 
     relevant = _collect_relevant_ids(relevant_ids)
@@ -133,7 +133,7 @@ def run_benchmark(
     index: FeatureIndex,
     labels: Mapping[str, str],
     config,
-    threshold: float,
+    threshold: float
 ) -> BenchmarkReport:
 
 
@@ -161,9 +161,7 @@ def run_benchmark(
             image_id for image_id in database_ids if db_labels[image_id] == label
         }
         if not relevant_ids:
-            raise ValueError(
-                f"query {query_id!r} has label {label!r}, but the database index contains no relevant images"
-            )
+            raise ValueError(f"query {query_id!r} has label {label!r}, but the database index contains no relevant images")
         prepared.append((query, query_id, label, relevant_ids))
 
     items: list[BenchmarkItem] = []
@@ -182,7 +180,7 @@ def run_benchmark(
                 relevant_label=label,
                 response=response,
                 metrics=metrics,
-                top1_correct=top1_correct,
+                top1_correct=top1_correct
             )
         )
 
@@ -205,6 +203,6 @@ def run_benchmark(
         top1_accuracy=top1_accuracy,
         mean_precision=mean_precision,
         mean_recall=mean_recall,
-        mean_search_seconds=mean_seconds,
+        mean_search_seconds=mean_seconds
     )
     return BenchmarkReport(items=tuple(items), summary=summary)

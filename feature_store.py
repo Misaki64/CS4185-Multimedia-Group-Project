@@ -36,7 +36,7 @@ def get_dataset_signature(dataset):
         manifest.append({
             "image_id": item["filename"],
             "size": stat.st_size,
-            "mtime_ns": stat.st_mtime_ns,
+            "mtime_ns": stat.st_mtime_ns
         })
 
     encoded = json.dumps(manifest, ensure_ascii=False, sort_keys=True).encode("utf-8")
@@ -60,7 +60,7 @@ def build_feature_index(dataset, config=None, *, mode):
         image_ids=image_ids,
         vectors=vectors,
         feature_signature=get_feature_signature(config),
-        dataset_signature=get_dataset_signature(dataset),
+        dataset_signature=get_dataset_signature(dataset)
     )
 
     return validate_index(index, mode)
@@ -77,7 +77,7 @@ def save_feature_index(index, cache_path, *, mode):
         "image_ids": index.image_ids,
         "vectors": index.vectors,
         "feature_signature": index.feature_signature,
-        "dataset_signature": index.dataset_signature,
+        "dataset_signature": index.dataset_signature
     }
 
     temp_path = None
@@ -87,7 +87,7 @@ def save_feature_index(index, cache_path, *, mode):
             mode="wb",
             dir=cache_path.parent,
             suffix=".tmp",
-            delete=False,
+            delete=False
         ) as stream:
             temp_path = Path(stream.name)
             np.save(stream, payload, allow_pickle=True)
@@ -115,7 +115,7 @@ def load_feature_index(cache_path, *, mode):
         image_ids=payload["image_ids"],
         vectors=payload["vectors"],
         feature_signature=payload["feature_signature"],
-        dataset_signature=payload["dataset_signature"],
+        dataset_signature=payload["dataset_signature"]
     )
 
     return validate_index(index, mode)
