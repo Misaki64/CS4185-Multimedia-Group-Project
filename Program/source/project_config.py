@@ -7,13 +7,13 @@ MODE_CONFIGS = {
         "weight_sift": 0.4,
     },
     "cnn": {
-        "mode": "cnn",
-    },
+        "mode": "cnn"
+    }
 }
 
 DEFAULT_THRESHOLDS = {
     "cv": 0.60,
-    "cnn": 0.815,
+    "cnn": 0.815
 }
 
 QUERY_LABELS = {
@@ -23,5 +23,5 @@ QUERY_LABELS = {
     "flower.jpg": "Flower",
     "food.jpg": "Dish",
     "horse.jpg": "Horse",
-    "mountain.jpg": "Mountain",
+    "mountain.jpg": "Mountain"
 }

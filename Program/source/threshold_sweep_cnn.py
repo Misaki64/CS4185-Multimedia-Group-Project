@@ -64,7 +64,7 @@ def run_sweep(name, thresholds, queries, index, labels):
             "recall": s.mean_recall,
             "f1": f1,
             "mean_retrieved": mean_retrieved,
-            "time": s.mean_search_seconds,
+            "time": s.mean_search_seconds
         }
         rows.append(row)
 

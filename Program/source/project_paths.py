@@ -26,7 +26,7 @@ def resource_path(*parts: str) -> Path:
 def demo_path(*parts: str) -> Path:
     """Resolve demo data, which is a sibling of ``source`` during development."""
     bundle = _bundle_directory()
-    base = bundle / "Demo" if bundle else PROGRAM_DIRECTORY / "Demo"
+    base = bundle / "Demo" if bundle else SOURCE_DIRECTORY / "Demo"
     return base.joinpath(*parts)
 
 
